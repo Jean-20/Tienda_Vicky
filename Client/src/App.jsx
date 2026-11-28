@@ -15,6 +15,7 @@ import StyleChat from './Components/StyleChat/StyleChat'
 import './App.css'
 import './extra.css'
 import './profile.css'
+import './Components/StyleChat/StyleChat.css'
 
 export default function App() {
   return <StoreProvider><AppContent /></StoreProvider>
@@ -34,5 +35,5 @@ function AppContent() {
   else if (path === '/carrito') page = <Cart />
   else if (path === '/checkout') page = <Checkout />
   else page = <Info path={path} />
-  return <><a className="skip-link" href="#main" onClick={e => { e.preventDefault(); document.getElementById('main').focus() }}>Saltar al contenido</a>{!authPage && <Header home={path === '/'} />}<main id="main" tabIndex={-1}>{page}</main>{!authPage && <Footer />}{path === '/' && <StyleChat />}</>
+  return <><a className="skip-link" href="#main" onClick={e => { e.preventDefault(); document.getElementById('main').focus() }}>Saltar al contenido</a>{!authPage && <Header home={path === '/'} />}<main id="main" tabIndex={-1}>{page}</main>{!authPage && <Footer />}<StyleChat key={user?.id || 'guest'} productId={path.startsWith('/producto/') ? path.split('/')[2] : undefined} /></>
 }

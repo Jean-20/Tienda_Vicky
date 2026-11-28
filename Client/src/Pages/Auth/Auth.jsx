@@ -52,7 +52,7 @@ export default function Auth({ register }) {
           <button className="button" disabled={pending}>{pending ? 'Un momento…' : register ? 'Crear mi cuenta →' : 'Iniciar sesión →'}</button>
         </form>
         <p className="auth-switch">{register ? '¿Ya eres parte de Vicky?' : '¿Es tu primera vez aquí?'} <a href={register ? '#/login' : '#/register'}>{register ? 'Inicia sesión' : 'Crea tu cuenta'}</a></p>
-        <p className="demo-note">Modo demostración: este formulario no guarda cuentas ni contraseñas.</p>
+        <p className="demo-note">Tu cuenta guarda tus preferencias y pedidos para que puedas consultarlos al volver.</p>
       </div>
     </section>
   )

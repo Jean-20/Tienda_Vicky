@@ -1,0 +1,39 @@
+.style-chat .chat-panel { width: min(420px, calc(100vw - 32px)); height: min(690px, calc(100dvh - 108px)); max-height: calc(100dvh - 108px); border-radius: 18px; overflow: hidden; }
+.style-chat .chat-heading { padding: 17px 20px; align-items: center; flex-shrink: 0; }
+.style-chat .chat-heading strong { font-size: 1rem; }
+.style-chat .chat-heading span { font-size: .8rem; }
+.style-chat .chat-heading button { min-width: 38px; min-height: 38px; }
+.style-chat .chat-messages { min-height: 90px; overscroll-behavior: contain; padding: 14px; }
+.style-chat .chat-message { font-size: .88rem; max-width: 100%; padding: 12px; margin: 0 0 12px; }
+.style-chat .chat-message.user { max-width: 88%; }
+.style-chat .chat-message-text { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.style-chat .chat-products { display: grid; gap: 10px; margin-top: 14px; }
+.style-chat .chat-product { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 10px; background: #fff; border: 1px solid #d7dfd0; border-radius: 10px; overflow: hidden; }
+.style-chat .chat-product-image { display: block; height: 100%; min-height: 135px; }
+.style-chat .chat-product-image img { width: 100%; height: 100%; object-fit: cover; }
+.style-chat .chat-product-copy { padding: 10px 9px 10px 0; display: flex; flex-direction: column; gap: 4px; }
+.style-chat .chat-product-copy strong { font-size: .88rem; line-height: 1.3; }
+.style-chat .chat-product-copy p { margin: 0; font-size: .78rem; color: #53604e; }
+.style-chat .chat-product-slot { text-transform: uppercase; letter-spacing: .08em; font-size: .65rem; color: #566750; }
+.style-chat .chat-variant { font-size: .78rem; }
+.style-chat .chat-product-link { display: inline-block; align-self: start; color: #263d31; text-decoration: underline; font-size: .84rem; padding-top: 4px; font-weight: 600; }
+.style-chat .chat-missing { font-size: .8rem; margin: 12px 0 0; color: #5b604b; }
+.style-chat .chat-missing a, .style-chat .chat-account-hint a { text-decoration: underline; }
+.style-chat .chat-engine { display: block; font-size: .68rem; padding: 9px 0 0; color: #5b6553; }
+.style-chat .chat-error { background: #f5e8df; }
+.style-chat .chat-pending { font-size: .84rem; color: #596750; margin: 6px; }
+.style-chat .chat-shortcuts { padding: 10px 12px; border-top: 1px solid #e0e4d9; flex-shrink: 0; }
+.style-chat .chat-shortcuts > span { display: block; font-size: .76rem; color: #56634d; margin-bottom: 7px; }
+.style-chat .chat-occasions, .style-chat .chat-faq-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+.style-chat .chat-occasions button { border: 1px solid #c8d2c1; padding: 6px 9px; border-radius: 20px; font-size: .75rem; background: white; }
+.style-chat .chat-occasions button:hover { background: #e9ede3; }
+.style-chat .chat-faq-actions { margin-top: 8px; gap: 12px; }
+.style-chat .chat-faq-actions button { font-size: .74rem; color: #526148; text-decoration: underline; }
+.style-chat .chat-form { flex-shrink: 0; align-items: center; padding: 4px 9px; }
+.style-chat .chat-form input { min-width: 0; flex: 1; font-size: .88rem; padding: 10px 4px; background: transparent; }
+.style-chat .chat-form button { padding: 0; width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; background: #304333; color: white; }
+.style-chat button:disabled { opacity: .5; cursor: wait; }
+.style-chat .chat-account-hint { font-size: .7rem; line-height: 1.4; margin: 0; padding: 4px 14px 10px; color: #5b6553; }
+.profile-fields select { display: block; margin-top: 8px; width: 100%; background: #f1f0eb; border: 0; min-height: 44px; padding: 10px; }
+.profile-size-note { font-size: .8rem; color: #5a6357; line-height: 1.5; }
+@media (max-width: 600px) { .style-chat { bottom: 12px; left: 12px; } .style-chat .chat-panel { width: calc(100vw - 24px); height: min(650px, calc(100dvh - 100px)); max-height: calc(100dvh - 100px); } .style-chat .chat-toggle { padding: 8px 14px 8px 8px; } .style-chat .chat-shortcuts { padding: 8px 10px; } .profile-choice { flex-wrap: wrap; } .profile-choice button { min-width: 55px; } }

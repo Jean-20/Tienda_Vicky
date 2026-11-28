@@ -2,3 +2,12 @@ Client/node_modules/
 Client/dist/
 Client/dist-ssr/
 *.log
+Server/node_modules/
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+Server/.env.test
