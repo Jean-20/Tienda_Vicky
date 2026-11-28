@@ -1,6 +1,7 @@
 from typing import Annotated, Literal
 from uuid import UUID
 from pydantic import BaseModel, Field, EmailStr, field_validator
+from .cards import DemoCard
 
 Occasion = Literal['fiesta', 'especial', 'elegante', 'casual', 'playa']
 Short = Annotated[str, Field(max_length=150)]
@@ -66,6 +67,9 @@ class OrderInput(BaseModel):
     items: list[CartItem] = Field(min_length=1, max_length=50)
     delivery: Delivery
     idempotencyKey: UUID
+    paymentMethod: Literal['transferencia', 'tarjeta_prueba'] = 'transferencia'
+    demoCard: DemoCard | None = None
+    savedCardId: UUID | None = None
 
 
 class FavoriteInput(BaseModel):

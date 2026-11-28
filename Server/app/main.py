@@ -25,6 +25,7 @@ from psycopg_pool import ConnectionPool, PoolTimeout
 from .models import Register, Login, Preferences, CartItem, OrderInput, FavoriteInput, PaymentInput, ChatInput
 from .security import hash_password, verify_password, token_hash
 from .catalog import catalog
+from .cards import DemoCard, card_view
 from .chat import respond
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -203,6 +204,31 @@ def create_app(database_url=None, supplied_pool=None):
         with connection() as db:
             return {'products': catalog(db)}
 
+    @app.get('/api/cards')
+    def saved_cards(user=Depends(require_user)):
+        with connection() as db:
+            rows = db.execute('SELECT * FROM tarjeta_prueba WHERE id_usuario=%s ORDER BY creado_en DESC', (user['id'],)).fetchall()
+        return {'cards': [card_view(row) for row in rows], 'mode': 'demo'}
+
+    @app.post('/api/cards', status_code=201)
+    def save_card(data: DemoCard, user=Depends(require_user)):
+        with connection() as db:
+            db.execute('SELECT id FROM usuario WHERE id=%s FOR UPDATE', (user['id'],))
+            count = db.execute('SELECT count(*) n FROM tarjeta_prueba WHERE id_usuario=%s', (user['id'],)).fetchone()['n']
+            if count >= 5:
+                raise HTTPException(400, 'Puedes guardar hasta cinco tarjetas de prueba.')
+            row = db.execute('''INSERT INTO tarjeta_prueba(id_usuario,titular,mes,anio)
+                VALUES (%s,%s,%s,%s) RETURNING *''', (user['id'], data.holder, data.month, data.year)).fetchone()
+        return {'card': card_view(row)}
+
+    @app.delete('/api/cards/{card_id}')
+    def delete_card(card_id: UUID, user=Depends(require_user)):
+        with connection() as db:
+            result = db.execute('DELETE FROM tarjeta_prueba WHERE id=%s AND id_usuario=%s', (card_id, user['id']))
+            if not result.rowcount:
+                raise HTTPException(404, 'Tarjeta no encontrada.')
+        return {'ok': True}
+
     @app.get('/api/preferences')
     def preferences(user=Depends(require_user)):
         with connection() as db:
@@ -262,6 +288,13 @@ def create_app(database_url=None, supplied_pool=None):
     def create_order(data: OrderInput, user=Depends(require_user)):
         items = canonical_items(data.items)
         payload = {'items': items, 'delivery': data.delivery.model_dump(mode='json')}
+        if data.paymentMethod == 'tarjeta_prueba':
+            if bool(data.demoCard) == bool(data.savedCardId):
+                raise HTTPException(400, 'Selecciona una tarjeta guardada o completa la tarjeta de prueba.')
+            payload['payment'] = {'method': 'tarjeta_prueba', 'card': data.demoCard.model_dump() if data.demoCard else None,
+                                  'savedCardId': str(data.savedCardId) if data.savedCardId else None}
+        elif data.demoCard or data.savedCardId:
+            raise HTTPException(400, 'El método de pago no coincide con la tarjeta.')
         with connection() as db:
             db.execute('SELECT id FROM usuario WHERE id=%s FOR UPDATE', (user['id'],))
             prior = db.execute('SELECT * FROM pedido WHERE id_usuario=%s AND clave_idempotencia=%s', (user['id'], data.idempotencyKey)).fetchone()
@@ -269,6 +302,14 @@ def create_app(database_url=None, supplied_pool=None):
                 if prior['solicitud'] != payload:
                     raise HTTPException(409, 'La clave del pedido ya se utilizó con otros datos.')
                 return {'order': prior}
+            if data.savedCardId:
+                saved = db.execute('SELECT * FROM tarjeta_prueba WHERE id=%s AND id_usuario=%s', (data.savedCardId, user['id'])).fetchone()
+                if not saved:
+                    raise HTTPException(404, 'Tarjeta no encontrada en tu cuenta.')
+                try:
+                    DemoCard(token='demo_visa_4242', holder=saved['titular'], month=saved['mes'], year=saved['anio'])
+                except ValueError:
+                    raise HTTPException(400, 'La tarjeta guardada está vencida. Añade una nueva.')
             lines = [{**resolve_variant(db, i), 'quantity': i['quantity']} for i in items]
             subtotal = sum((v['precio'] * v['quantity'] for v in lines), Decimal('0'))
             shipping = Decimal('0') if subtotal >= 199 else Decimal('15')
@@ -279,7 +320,7 @@ def create_app(database_url=None, supplied_pool=None):
                 db.execute('''INSERT INTO detalle_pedido(id_pedido,id_variante,nombre_producto,talla,color,cantidad,precio_unitario)
                     VALUES (%s,%s,%s,%s,%s,%s,%s)''', (order['id'], line['id'], line['nombre'], line['talla'], line['color'], line['quantity'], line['precio']))
                 db.execute("INSERT INTO movimiento_inventario(id_variante,id_usuario,id_pedido,cantidad,motivo) VALUES (%s,%s,%s,%s,'Pedido pendiente de pago')", (line['id'], user['id'], order['id'], -line['quantity']))
-            db.execute("INSERT INTO pago(id_pedido,monto,metodo) VALUES (%s,%s,'transferencia')", (order['id'], order['total']))
+            db.execute('INSERT INTO pago(id_pedido,monto,metodo) VALUES (%s,%s,%s)', (order['id'], order['total'], data.paymentMethod))
             db.execute('DELETE FROM detalle_carrito WHERE id_usuario=%s', (user['id'],))
         return {'order': order}
 
@@ -314,6 +355,8 @@ def create_app(database_url=None, supplied_pool=None):
                 raise HTTPException(404, 'Pedido no encontrado.')
             if order['estado'] != 'pendiente_pago':
                 raise HTTPException(409, 'El pedido ya no está pendiente.')
+            if db.execute("SELECT 1 FROM pago WHERE id_pedido=%s AND metodo='tarjeta_prueba'", (order_id,)).fetchone():
+                raise HTTPException(409, 'Una tarjeta de prueba no confirma un pago real.')
             updated = db.execute("UPDATE pago SET estado='confirmado',codigo_transaccion=%s,proveedor='verificacion_manual' WHERE id_pedido=%s AND estado='pendiente'", (data.reference, order_id))
             if updated.rowcount != 1:
                 raise HTTPException(409, 'Revisa los pagos del pedido antes de confirmarlo.')
