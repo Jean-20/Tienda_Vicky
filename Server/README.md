@@ -36,8 +36,8 @@ Tienda física: Jr. Amazonas 729, Chachapoyas, Perú.
 
 ## Tarjetas de prueba
 
-El checkout y el perfil permiten ingresar titular, número, vencimiento y CVV en modo de demostración. Usa exclusivamente **4242 4242 4242 4242**, una fecha futura y CVV **123**. No se procesan tarjetas reales ni cobros.
+El checkout y el perfil permiten ingresar titular, número, vencimiento y CVV en modo de demostración. Usa cualquier combinación de **16 dígitos**, una fecha futura y cualquier CVV de **3 dígitos**. No se procesan tarjetas reales ni cobros.
 
-La validación del número y CVV ocurre solo en el navegador. La API recibe un identificador fijo de prueba, titular y vencimiento. `tarjeta_prueba` guarda solo titular, marca, últimos cuatro dígitos y vencimiento; nunca PAN ni CVV. Las tarjetas se consultan y eliminan únicamente desde su cuenta. Los pedidos de tarjeta de prueba quedan pendientes y no pueden confirmarse como pagos reales desde el endpoint administrativo.
+La validación del número y CVV ocurre solo en el navegador. La API recibe un identificador de prueba, titular, vencimiento y los últimos cuatro dígitos. `tarjeta_prueba` guarda solo titular, marca, últimos cuatro dígitos y vencimiento; nunca PAN ni CVV. Las tarjetas se consultan y eliminan únicamente desde su cuenta. Los pedidos con tarjeta de prueba se confirman como compras simuladas (proveedor `simulador`), aparecen en administración y se incluyen en los dashboards. No representan cobros reales. Aplica la migración `004_any_demo_card.sql` para guardar los últimos cuatro dígitos variables.
 
 Migración: `python manage.py migrate`. Pruebas: `python -m pytest tests -q`; `python verify_cards.py` usa exclusivamente `.env.test` y la rama de validación.

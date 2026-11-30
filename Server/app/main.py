@@ -217,8 +217,8 @@ def create_app(database_url=None, supplied_pool=None):
             count = db.execute('SELECT count(*) n FROM tarjeta_prueba WHERE id_usuario=%s', (user['id'],)).fetchone()['n']
             if count >= 5:
                 raise HTTPException(400, 'Puedes guardar hasta cinco tarjetas de prueba.')
-            row = db.execute('''INSERT INTO tarjeta_prueba(id_usuario,titular,mes,anio)
-                VALUES (%s,%s,%s,%s) RETURNING *''', (user['id'], data.holder, data.month, data.year)).fetchone()
+            row = db.execute('''INSERT INTO tarjeta_prueba(id_usuario,titular,mes,anio,ultimos_cuatro)
+                VALUES (%s,%s,%s,%s,%s) RETURNING *''', (user['id'], data.holder, data.month, data.year, data.last4)).fetchone()
         return {'card': card_view(row)}
 
     @app.delete('/api/cards/{card_id}')
@@ -320,7 +320,13 @@ def create_app(database_url=None, supplied_pool=None):
                 db.execute('''INSERT INTO detalle_pedido(id_pedido,id_variante,nombre_producto,talla,color,cantidad,precio_unitario)
                     VALUES (%s,%s,%s,%s,%s,%s,%s)''', (order['id'], line['id'], line['nombre'], line['talla'], line['color'], line['quantity'], line['precio']))
                 db.execute("INSERT INTO movimiento_inventario(id_variante,id_usuario,id_pedido,cantidad,motivo) VALUES (%s,%s,%s,%s,'Pedido pendiente de pago')", (line['id'], user['id'], order['id'], -line['quantity']))
-            db.execute('INSERT INTO pago(id_pedido,monto,metodo) VALUES (%s,%s,%s)', (order['id'], order['total'], data.paymentMethod))
+            simulated = data.paymentMethod == 'tarjeta_prueba'
+            db.execute('''INSERT INTO pago(id_pedido,monto,metodo,estado,proveedor,codigo_transaccion)
+                VALUES (%s,%s,%s,%s,%s,%s)''', (order['id'], order['total'], data.paymentMethod,
+                'confirmado' if simulated else 'pendiente', 'simulador' if simulated else None,
+                'SIM-' + str(order['id']) if simulated else None))
+            if simulated:
+                order = db.execute("UPDATE pedido SET estado='pagado' WHERE id=%s RETURNING *", (order['id'],)).fetchone()
             db.execute('DELETE FROM detalle_carrito WHERE id_usuario=%s', (user['id'],))
         return {'order': order}
 

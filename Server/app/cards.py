@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 class DemoCard(BaseModel):
     model_config = ConfigDict(extra='forbid', str_strip_whitespace=True)
     token: Literal['demo_visa_4242']
+    last4: str = Field(default='4242', pattern=r'^[0-9]{4}$')
     holder: str = Field(min_length=2, max_length=100)
     month: int = Field(ge=1, le=12, strict=True)
     year: int = Field(ge=2026, le=2100, strict=True)

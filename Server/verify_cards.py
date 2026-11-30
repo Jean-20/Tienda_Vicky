@@ -32,9 +32,9 @@ with TestClient(create_app(database_url=url)) as alice, TestClient(create_app(da
     order = alice.post('/api/orders',json=purchase)
     assert order.status_code == 201, order.text
     order_id = order.json()['order']['id']
-    assert order.json()['order']['estado'] == 'pendiente_pago'
+    assert order.json()['order']['estado'] == 'pagado'
     assert alice.post('/api/orders',json=purchase).json()['order']['id'] == order_id
-    assert alice.post(f'/api/orders/{order_id}/cancel',json={}).status_code == 200
+    assert alice.post(f'/api/orders/{order_id}/cancel',json={}).status_code == 409
     assert alice.delete('/api/cards/'+saved['id']).status_code == 200
     assert alice.get('/api/cards').json()['cards'] == []
 print('Demo cards: persistence, isolation, sensitive-input rejection, checkout, idempotency, deletion OK')
